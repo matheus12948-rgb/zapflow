@@ -506,6 +506,11 @@ export function uid(prefix = 'id') {
   return `${prefix}_${crypto.randomBytes(6).toString('hex')}`;
 }
 
+export function isDemoSeedDisabled() {
+  const raw = getSettingDaUnidade('demo_seed_disabled', false);
+  return raw === true || raw === 1 || raw === '1' || String(raw).trim().toLowerCase() === 'true';
+}
+
 export function seedDefaults() {
   if (!getSetting('mcp_token')) {
     setSetting('mcp_token', 'zfw_' + crypto.randomBytes(20).toString('hex'));
@@ -634,6 +639,9 @@ export function seedDefaults() {
   // Clientes, produtos, pedidos e despesas de exemplo só na unidade principal:
   // unidade nova da rede nasce limpa (e não suja o mapa com clientes de mentira).
   if (!ehUnidadePrincipal()) return;
+  // Quando a instalação desativa o seed de demonstração (settings.demo_seed_disabled),
+  // tabelas vazias após limpeza não voltam a receber registros fictícios no restart.
+  if (isDemoSeedDisabled()) return;
 
   // Seed example products (clearly labeled as examples)
   const prodCount = db.prepare('SELECT COUNT(*) as c FROM products').get().c;
